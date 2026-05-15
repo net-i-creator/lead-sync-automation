@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}LeadSync Automation{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', path='css/styles.css') }}">
+</head>
+<body>
+    <div class="app-shell">
+        <aside class="sidebar">
+            <a class="brand" href="/">
+                <span class="brand-mark">LS</span>
+                <span>
+                    <strong>LeadSync</strong>
+                    <small>Automation control</small>
+                </span>
+            </a>
+            <nav class="nav">
+                <a class="{{ 'active' if active_page == 'dashboard' else '' }}" href="/">Обзор</a>
+                <a class="{{ 'active' if active_page == 'leads' else '' }}" href="/leads">Заявки</a>
+                <a class="{{ 'active' if active_page == 'intake' else '' }}" href="/intake">Форма</a>
+                <a class="{{ 'active' if active_page == 'events' else '' }}" href="/events">Журнал</a>
+                <a class="{{ 'active' if active_page == 'integrations' else '' }}" href="/integrations">Интеграции</a>
+            </nav>
+            <div class="side-card">
+                <span class="eyebrow">Webhook endpoint</span>
+                <code>POST /api/leads</code>
+                <p>Принимает заявки из форм, рекламы, мессенджеров и ручных сценариев.</p>
+            </div>
+        </aside>
+
+        <main class="main">
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+    <script src="{{ url_for('static', path='js/main.js') }}"></script>
+</body>
+</html>

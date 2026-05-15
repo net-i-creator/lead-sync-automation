@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}LeadSync Automation · Интеграции{% endblock %}
+{% block content %}
+<header class="page-head">
+    <div><p class="eyebrow">Integration control</p><h1>Каналы, экспорт и локальное хранение</h1></div>
+    <a class="button primary" href="/export/leads.csv">Скачать CSV</a>
+</header>
+
+<section class="integration-grid">
+    <article class="panel integration-card">
+        <span class="led {{ 'ok' if telegram_configured else 'muted' }}"></span>
+        <h2>Telegram менеджеру</h2>
+        <p>{{ 'Готов к отправке уведомлений.' if telegram_configured else 'Отключен или не настроен. Система продолжит работать и запишет telegram_skipped.' }}</p>
+        <code>ENABLE_TELEGRAM={{ 'true' if telegram_enabled else 'false' }}</code>
+    </article>
+    <article class="panel integration-card">
+        <span class="led ok"></span>
+        <h2>SQLite persistence</h2>
+        <p>Заявки, события и delivery logs сохраняются локально. Путь задается через DATABASE_URL.</p>
+        <code>sqlite:///data/leadsync.db</code>
+    </article>
+    <article class="panel integration-card">
+        <span class="led ok"></span>
+        <h2>CSV export</h2>
+        <p>Экспорт включает исходные и нормализованные поля, статусы и score. Подходит для Google Sheets через импорт файла.</p>
+        <code>GET /export/leads.csv</code>
+    </article>
+    <article class="panel integration-card">
+        <span class="led ok"></span>
+        <h2>Webhook intake</h2>
+        <p>JSON endpoint для форм, рекламных лидов, мессенджеров и ручных интеграций без скрытых внешних API.</p>
+        <code>POST /api/leads</code>
+    </article>
+</section>
+
+<section class="panel setup-panel">
+    <div class="panel-head"><div><p class="eyebrow">Setup</p><h2>.env.example</h2></div></div>
+    <pre><code>BOT_TOKEN=
+ADMIN_CHAT_ID=
+DATABASE_URL=sqlite:///data/leadsync.db
+ENABLE_TELEGRAM=false</code></pre>
+    <p>Секреты не выводятся в интерфейсе. Если Telegram выключен или не заполнен, обработка заявки не падает: событие явно фиксируется в журнале.</p>
+</section>
+{% endblock %}

@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}LeadSync Automation · Заявки{% endblock %}
+{% block content %}
+<header class="page-head">
+    <div><p class="eyebrow">Lead inbox</p><h1>Заявки и статусы обработки</h1></div>
+    <a class="button primary" href="/intake">Новая заявка</a>
+</header>
+
+<form class="filter-panel" method="get" action="/leads">
+    <input name="q" value="{{ q }}" placeholder="Поиск по имени, телефону, email, услуге">
+    <select name="status_filter">
+        <option value="">Все статусы</option>
+        {% for status in statuses %}<option value="{{ status }}" {{ 'selected' if selected_status == status else '' }}>{{ status_labels[status] }}</option>{% endfor %}
+    </select>
+    <select name="source_filter">
+        <option value="">Все источники</option>
+        {% for source in sources %}<option value="{{ source }}" {{ 'selected' if selected_source == source else '' }}>{{ source_labels[source] }}</option>{% endfor %}
+    </select>
+    <button class="button" type="submit">Фильтровать</button>
+</form>
+
+<section class="panel">
+    <div class="lead-table">
+        <div class="table-head"><span>Качество</span><span>Клиент</span><span>Источник</span><span>Контакт</span><span>Статус</span><span>Бюджет</span></div>
+        {% for lead in leads %}
+        <a class="table-row" href="/leads/{{ lead.id }}">
+            <span class="quality">{{ lead.quality_score }}%</span>
+            <span><strong>{{ lead.name }}</strong><small>{{ lead.service_type or 'Услуга не указана' }} · {{ lead.city or 'город не указан' }}</small></span>
+            <span>{{ source_labels[lead.source] }}</span>
+            <span>{{ lead.normalized_phone or lead.email or 'нет контакта' }}</span>
+            <span><i class="badge status-{{ lead.status }}">{{ status_labels[lead.status] }}</i></span>
+            <span>{{ lead.budget | money }}</span>
+        </a>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}LeadSync Automation · Форма заявки{% endblock %}
+{% block content %}
+<header class="page-head">
+    <div><p class="eyebrow">Demo intake</p><h1>Форма заявки для сайта ремонтной компании</h1></div>
+    <a class="button" href="/docs">API docs</a>
+</header>
+
+{% if success %}
+<div class="success-banner">
+    <strong>Заявка принята.</strong>
+    <span>Lead #{{ lead_id }} сохранен, проверен и записан в журнал событий.</span>
+    <a href="/leads/{{ lead_id }}">Открыть карточку</a>
+</div>
+{% endif %}
+
+<section class="intake-layout">
+    <form class="intake-form panel" method="post" action="/intake">
+        <div class="form-grid">
+            <label>Имя клиента
+                <input name="name" value="{{ form_values.name or '' }}" placeholder="Анна Смирнова" required>
+                {% if form_errors.name %}<small class="error">{{ form_errors.name }}</small>{% endif %}
+            </label>
+            <label>Телефон
+                <input name="phone" value="{{ form_values.phone or '' }}" placeholder="+7 999 123-45-67">
+            </label>
+            <label>Email
+                <input name="email" value="{{ form_values.email or '' }}" placeholder="client@example.ru">
+                {% if form_errors.email %}<small class="error">{{ form_errors.email }}</small>{% endif %}
+                {% if form_errors.contact %}<small class="error">{{ form_errors.contact }}</small>{% endif %}
+            </label>
+            <label>Источник
+                <select name="source">
+                    {% for source in sources %}<option value="{{ source }}" {{ 'selected' if form_values.source == source else '' }}>{{ source_labels[source] }}</option>{% endfor %}
+                </select>
+            </label>
+            <label>Услуга
+                <input name="service_type" value="{{ form_values.service_type or '' }}" placeholder="Ремонт кухни под ключ">
+            </label>
+            <label>Город
+                <input name="city" value="{{ form_values.city or '' }}" placeholder="Москва">
+            </label>
+            <label>Бюджет
+                <input name="budget" value="{{ form_values.budget or '' }}" placeholder="350000">
+                {% if form_errors.budget %}<small class="error">{{ form_errors.budget }}</small>{% endif %}
+            </label>
+            <label class="wide">Комментарий
+                <textarea name="message" rows="5" placeholder="Нужен ремонт кухни под ключ, есть дизайн-проект">{{ form_values.message or '' }}</textarea>
+                {% if form_errors.message %}<small class="error">{{ form_errors.message }}</small>{% endif %}
+            </label>
+        </div>
+        <button class="button primary" type="submit">Отправить в LeadSync</button>
+    </form>
+
+    <aside class="panel intake-note">
+        <p class="eyebrow">Что произойдет</p>
+        <ol>
+            <li>Заявка пройдет проверку контактов и бюджета.</li>
+            <li>Телефон будет приведен к читаемому формату.</li>
+            <li>Система рассчитает quality score.</li>
+            <li>Запись попадет в SQLite и журнал событий.</li>
+            <li>Telegram будет пропущен или отправлен по настройкам .env.</li>
+        </ol>
+    </aside>
+</section>
+{% endblock %}

@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}LeadSync Automation · Обзор{% endblock %}
+{% block content %}
+<header class="page-hero">
+    <div>
+        <p class="eyebrow">Операционный центр заявок</p>
+        <h1>Заявки приходят из разных каналов, а система фиксирует каждый шаг.</h1>
+        <p>LeadSync проверяет входящие данные, нормализует контакт, сохраняет запись в SQLite, пишет журнал обработки и готовит экспорт для менеджера.</p>
+    </div>
+    <div class="hero-actions">
+        <a class="button primary" href="/intake">Добавить заявку</a>
+        <a class="button" href="/export/leads.csv">CSV export</a>
+    </div>
+</header>
+
+<section class="flow-strip">
+    <div><span>01</span><strong>Intake</strong><small>форма, webhook, manual</small></div>
+    <div><span>02</span><strong>Validate</strong><small>контакты, бюджет, источник</small></div>
+    <div><span>03</span><strong>Store</strong><small>SQLite + normalized fields</small></div>
+    <div><span>04</span><strong>Notify</strong><small>Telegram optional</small></div>
+    <div><span>05</span><strong>Export</strong><small>CSV для таблиц</small></div>
+</section>
+
+<section class="metric-grid">
+    <article class="metric-card"><span>Сегодня</span><strong>{{ metrics.today }}</strong><small>новых входящих</small></article>
+    <article class="metric-card"><span>Проверено</span><strong>{{ metrics.validated }}</strong><small>валидные и обработанные</small></article>
+    <article class="metric-card danger"><span>Сбои</span><strong>{{ metrics.failed }}</strong><small>invalid / failed</small></article>
+    <article class="metric-card"><span>Telegram</span><strong>{{ metrics.sent_notifications }}</strong><small>отправленных уведомлений</small></article>
+    <article class="metric-card accent"><span>Качество</span><strong>{{ metrics.average_quality }}%</strong><small>средняя полнота заявки</small></article>
+</section>
+
+<section class="dashboard-grid">
+    <article class="panel span-7">
+        <div class="panel-head">
+            <div><p class="eyebrow">Source routing</p><h2>Распределение источников</h2></div>
+            <a href="/leads">Все заявки</a>
+        </div>
+        <div class="source-bars">
+            {% for item in source_chart if item.count %}
+            <div class="bar-row">
+                <span>{{ source_labels[item.key] }}</span>
+                <div class="bar"><i style="width: {{ item.percent }}%"></i></div>
+                <strong>{{ item.count }}</strong>
+            </div>
+            {% endfor %}
+        </div>
+    </article>
+
+    <article class="panel span-5">
+        <div class="panel-head">
+            <div><p class="eyebrow">Status health</p><h2>Очередь обработки</h2></div>
+        </div>
+        <div class="status-stack">
+            {% for item in status_chart if item.count %}
+            <div><span class="badge status-{{ item.key }}">{{ status_labels[item.key] }}</span><strong>{{ item.count }}</strong></div>
+            {% endfor %}
+        </div>
+    </article>
+
+    <article class="panel span-7">
+        <div class="panel-head">
+            <div><p class="eyebrow">Lead inbox</p><h2>Последние заявки</h2></div>
+        </div>
+        <div class="lead-list compact">
+            {% for lead in latest_leads %}
+            <a class="lead-row" href="/leads/{{ lead.id }}">
+                <span class="quality" data-score="{{ lead.quality_score }}">{{ lead.quality_score }}%</span>
+                <div><strong>{{ lead.name }}</strong><small>{{ lead.service_type or 'Услуга не указана' }} · {{ source_labels[lead.source] }}</small></div>
+                <span class="badge status-{{ lead.status }}">{{ status_labels[lead.status] }}</span>
+            </a>
+            {% endfor %}
+        </div>
+    </article>
+
+    <article class="panel span-5 event-panel">
+        <div class="panel-head">
+            <div><p class="eyebrow">Event stream</p><h2>Свежие события</h2></div>
+            <a href="/events">Журнал</a>
+        </div>
+        <div class="timeline">
+            {% for event in events[:6] %}
+            <div class="timeline-item">
+                <span></span>
+                <div><strong>{{ event.event_type }}</strong><p>{{ event.message }}</p><small>{{ event.created_at }}</small></div>
+            </div>
+            {% endfor %}
+        </div>
+    </article>
+</section>
+{% endblock %}

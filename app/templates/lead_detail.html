@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}LeadSync Automation · {{ lead.name }}{% endblock %}
+{% block content %}
+<header class="page-head">
+    <div><p class="eyebrow">Lead #{{ lead.id }}</p><h1>{{ lead.name }}</h1></div>
+    <a class="button" href="/leads">Назад к заявкам</a>
+</header>
+
+<section class="detail-grid">
+    <article class="panel span-7">
+        <div class="panel-head">
+            <div><p class="eyebrow">Normalized record</p><h2>Данные заявки</h2></div>
+            <span class="badge status-{{ lead.status }}">{{ status_labels[lead.status] }}</span>
+        </div>
+        <dl class="data-list">
+            <div><dt>Телефон</dt><dd>{{ lead.normalized_phone or lead.phone or 'не указан' }}</dd></div>
+            <div><dt>Email</dt><dd>{{ lead.email or 'не указан' }}</dd></div>
+            <div><dt>Источник</dt><dd>{{ source_labels[lead.source] }}</dd></div>
+            <div><dt>Услуга</dt><dd>{{ lead.service_type or 'не указана' }}</dd></div>
+            <div><dt>Город</dt><dd>{{ lead.city or 'не указан' }}</dd></div>
+            <div><dt>Бюджет</dt><dd>{{ lead.budget | money }}</dd></div>
+            <div class="wide"><dt>Сообщение</dt><dd>{{ lead.message or 'без сообщения' }}</dd></div>
+        </dl>
+    </article>
+
+    <article class="panel span-5">
+        <div class="quality-ring"><strong>{{ lead.quality_score }}%</strong><span>quality score</span></div>
+        <form class="status-form" method="post" action="/leads/{{ lead.id }}/status">
+            <label>Обновить статус</label>
+            <select name="status">
+                {% for status in statuses %}<option value="{{ status }}" {{ 'selected' if lead.status == status else '' }}>{{ status_labels[status] }}</option>{% endfor %}
+            </select>
+            <button class="button primary" type="submit">Сохранить</button>
+        </form>
+    </article>
+</section>
+
+<section class="dashboard-grid">
+    <article class="panel span-6">
+        <div class="panel-head"><div><p class="eyebrow">Timeline</p><h2>Журнал заявки</h2></div></div>
+        <div class="timeline">
+            {% for event in events %}
+            <div class="timeline-item"><span></span><div><strong>{{ event.event_type }}</strong><p>{{ event.message }}</p><small>{{ event.created_at }}</small></div></div>
+            {% endfor %}
+        </div>
+    </article>
+    <article class="panel span-6">
+        <div class="panel-head"><div><p class="eyebrow">Delivery</p><h2>Отправка менеджеру</h2></div></div>
+        <div class="status-stack">
+            {% for log in deliveries %}
+            <div><span>{{ log.channel }}</span><strong>{{ log.status }}</strong><small>{{ log.response_text }}</small></div>
+            {% endfor %}
+        </div>
+    </article>
+</section>
+{% endblock %}

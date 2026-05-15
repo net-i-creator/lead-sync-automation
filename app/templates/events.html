@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}LeadSync Automation · Журнал{% endblock %}
+{% block content %}
+<header class="page-head">
+    <div><p class="eyebrow">Event log</p><h1>Хронология обработки</h1></div>
+    <a class="button" href="/export/leads.csv">Экспорт заявок</a>
+</header>
+
+<section class="panel">
+    <div class="event-table">
+        <div class="table-head"><span>Время</span><span>Событие</span><span>Заявка</span><span>Статус</span><span>Сообщение</span></div>
+        {% for event in events %}
+        <div class="table-row">
+            <span>{{ event.created_at }}</span>
+            <span><strong>{{ event.event_type }}</strong><small>{{ event.source or 'system' }}</small></span>
+            <span>{{ event.lead_name or 'до сохранения' }}</span>
+            <span><i class="badge status-{{ event.status }}">{{ status_labels.get(event.status, event.status) }}</i></span>
+            <span>{{ event.message }}</span>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}
